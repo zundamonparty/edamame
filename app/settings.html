@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>settings</title>
+<style>
+:root{--bg:#f1f8e6;--side:#e5f1d2;--text:#1d2b16;--muted:#4a6339;--line:#d3e5ba;--field:#fafdf4;--accent:#3f8a22;--accent-text:#fff;--danger:#a23b3b}
+@media(prefers-color-scheme:dark){:root{--bg:#141c0f;--side:#0f160b;--text:#e6f2d9;--muted:#bcd1a6;--line:#2a3a1f;--field:#0e150a;--accent:#a6dd6f;--accent-text:#16240a;--danger:#e08a8a}}
+*{box-sizing:border-box}
+body{margin:0;display:flex;min-height:100vh;background:var(--bg);color:var(--text);user-select:none;-webkit-user-select:none;font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","Helvetica Neue",sans-serif}
+nav{width:205px;min-width:0;flex:none;padding:24px 10px;background:var(--side)}
+nav h1{margin:0 12px 22px;font-size:20px;font-weight:550;color:var(--accent);letter-spacing:-.02em}
+nav a{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:8px;color:var(--text);text-decoration:none;cursor:pointer}
+nav a:hover{background:var(--line)}
+nav a.on{background:var(--line);color:var(--accent);font-weight:600}
+main{flex:1;min-width:0;max-width:760px;padding:28px clamp(16px,4vw,36px) 60px}
+h2{margin:0 0 18px;font-size:22px;font-weight:550;letter-spacing:-.02em}
+h3{margin:28px 0 8px;font-size:14px;font-weight:600}
+.row{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:12px 0;border-bottom:1px solid var(--line)}
+.row .label{flex:1}
+.row small,p.note{display:block;color:var(--muted);font-size:13px;line-height:1.5}
+p.note{margin:10px 0}
+select,input[type=text]{height:34px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--text);font:inherit;min-width:180px}
+input[type=text]{min-width:0;max-width:100%;width:min(100%,320px);user-select:text;-webkit-user-select:text}
+input:focus,select:focus{outline:2px solid var(--accent);outline-offset:-1px}
+input[type=checkbox]{width:40px;height:22px;appearance:none;border-radius:11px;background:var(--line);position:relative;cursor:pointer;flex:none}
+input[type=checkbox]::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:var(--bg);transition:left .12s}
+input[type=checkbox]:checked{background:var(--accent)}
+input[type=checkbox]:checked::after{left:21px;background:var(--accent-text)}
+button{height:34px;padding:0 16px;border:1px solid var(--line);border-radius:17px;background:var(--field);color:var(--text);font:inherit;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
+button.danger{color:var(--danger)}
+button svg,nav a svg{flex:none;display:block}
+button.ic{display:inline-flex;align-items:center;gap:8px}
+nav input{display:block;width:100%;max-width:100%;min-width:0;margin:0 0 14px;height:34px;border-radius:17px;padding:0 12px}
+textarea{user-select:text;-webkit-user-select:text;width:100%;min-height:90px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--text);font:inherit;resize:vertical}
+textarea:focus{outline:2px solid var(--accent);outline-offset:-1px}
+.custom-html-editor{padding:8px 0 16px;border-bottom:1px solid var(--line)}
+.custom-html-editor textarea{min-height:170px;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;tab-size:2}
+.shortcut-capture{cursor:pointer;background:var(--side)!important;text-align:center;font-variant-numeric:tabular-nums}
+.shortcut-capture:focus{background:var(--field)!important}
+.bar{height:4px;border-radius:2px;background:var(--line);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--accent)}
+.stack{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.item{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);min-width:0}
+.item .info{flex:1 1 auto;min-width:0;overflow-wrap:anywhere;word-break:break-word}
+.item .info b{font-weight:600;display:block;overflow-wrap:anywhere;word-break:break-word}
+.item .info small{display:block;color:var(--muted);font-size:12px;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;word-break:break-word;line-height:1.45}
+.item .btns{display:flex;gap:6px;flex:0 0 auto;flex-wrap:wrap;justify-content:flex-end;max-width:48%}
+.item .btns input[type=checkbox]{margin:6px 4px 0;flex:none}
+.history-title{display:block;color:inherit;text-decoration:none;font-weight:600;overflow-wrap:anywhere;word-break:break-word;white-space:normal;line-height:1.4}
+.history-url{display:block;overflow-wrap:anywhere;word-break:break-word;white-space:normal;line-height:1.45}
+.profile-choice{display:flex;align-items:center;gap:10px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;margin:5px 0;cursor:pointer}.profile-choice input{width:18px;height:18px;min-width:18px;accent-color:var(--accent)}.profile-picker{margin:8px 0 14px}.msg{margin:10px 0;color:var(--accent);min-height:20px}
+.msg.err{color:var(--danger)}
+@media(max-width:640px){.item{gap:8px}.item .btns{max-width:46%}.item .btns button{padding:0 9px}body{flex-direction:column}nav{width:100%;display:flex;flex-wrap:wrap;padding:12px;gap:4px}nav h1{width:100%;margin:0 8px 8px}nav input{width:100%;margin:0 8px 10px}nav a{padding:6px 9px}main{padding:20px}input[type=text]{min-width:0;max-width:100%;width:100%}}
+html.rei{--bg:#fbf4eb;--text:#3d2a1b;--muted:#89694f;--field:#fffaf5;--accent:#d87924;--accent-text:#fff;--side:#faead8;--line:#efd0ad}html.rei button:hover{border-color:var(--accent)}@media(prefers-color-scheme:dark){html.rei{--bg:#24190f;--text:#f5e3d1;--muted:#d4a77c;--field:#21170f;--accent:#f0a053;--accent-text:#271508;--side:#28190f;--line:#4d301b}}input,textarea,select{user-select:text;-webkit-user-select:text}a,button{user-select:none;-webkit-user-select:none}
+</style>
+</head>
+<body>
+<nav id="nav"><h1>settings</h1><input id="q" type="text" placeholder="search settings" autocomplete="off"></nav>
+<main id="main"></main>
+<script src="settings-page.js"></script>
+</body>
+</html>

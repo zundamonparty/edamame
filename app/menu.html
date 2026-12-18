@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light dark">
+<style>
+:root{--card:#fafdf4;--text:#1d2b16;--muted:#6f8a5a;--hover:#e5f1d2;--line:#d3e5ba;--accent:#3f8a22}
+@media(prefers-color-scheme:dark){:root{--card:#0e150a;--text:#e6f2d9;--muted:#8fa57a;--hover:#1f2d16;--line:#2a3a1f;--accent:#a6dd6f}}
+html.rei{--card:#fff8ef;--text:#422b18;--muted:#89694f;--hover:#efd8bc;--line:#efd0ad;--accent:#c86e23}
+@media(prefers-color-scheme:dark){html.rei{--card:#21170f;--text:#f5e3d1;--muted:#d4a77c;--hover:#4b301c;--line:#4d301b;--accent:#f0a053}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:transparent;overflow:hidden;user-select:none;font:14px -apple-system,BlinkMacSystemFont,"Segoe UI","Helvetica Neue",sans-serif;color:var(--text)}
+#card{height:100%;overflow-y:auto;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:16px}
+.item{display:flex;align-items:center;gap:12px;height:34px;padding:0 10px;border-radius:10px;cursor:default}
+.item:hover{background:var(--hover)}
+.item svg{flex:none;color:var(--muted)}
+.item:hover svg,.item.on svg{color:var(--accent)}
+.item .name{flex:1;white-space:nowrap}
+.item .hint{color:var(--muted);font-size:12px}
+.sep{height:1px;margin:6px 8px;background:var(--line)}
+.head{padding:6px 10px 2px;color:var(--muted);font-size:12px}
+.zoom{display:flex;align-items:center;gap:6px;height:38px;padding:0 6px 0 10px}
+.zoom .label{flex:1}
+.zoom button{border:0;background:transparent;color:var(--text);font:inherit;cursor:default;display:flex;align-items:center;justify-content:center;padding:0}
+.zoom .c{width:28px;height:28px;border-radius:50%}
+.zoom .c:hover,.zoom .pct:hover{background:var(--hover)}
+.zoom .pct{min-width:48px;height:28px;border-radius:14px;font-size:13px}
+.zoom .gap{width:1px;height:20px;background:var(--line);margin:0 4px}
+</style>
+</head>
+<body>
+<div id="card"></div>
+<script>
+const svg = d => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const ICON = {
+  plus: svg('<path d="M12 5v14M5 12h14"/>'),
+  incognito: svg('<path d="M3 8h18l-2 4H5z"/><circle cx="8" cy="16" r="3"/><circle cx="16" cy="16" r="3"/><path d="M11 16h2"/>'),
+  certificate: svg('<path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/>'),
+  minus: svg('<path d="M5 12h14"/>'),
+  history: svg('<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>'),
+  downloads: svg('<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>'),
+  bookmark: svg('<path d="M7 4h10v16l-5-4-5 4z"/>'),
+  bar: svg('<rect x="3" y="5" width="18" height="6" rx="1.5"/><path d="M3 15h18M3 19h12"/>'),
+  bookmarks: svg('<path d="M7 4h10v16l-5-4-5 4z"/><path d="M11 9h2M12 8v2"/>'),
+  fullscreen: svg('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'),
+  print: svg('<path d="M7 9V4h10v5M7 17H4v-6h16v6h-3M7 14h10v6H7z"/>'),
+  save: svg('<path d="M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6"/>'),
+  find: svg('<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>'),
+  split: svg('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/>'),
+  copy: svg('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/>'),
+  code: svg('<path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13 6l-2 12"/>'),
+  source: svg('<path d="M6 3h8l4 4v14H6zM14 3v4h4M9 13h6M9 17h6"/>'),
+  trash: svg('<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>'),
+  power: svg('<path d="M12 4v8"/><path d="M7 7a7 7 0 1 0 10 0"/>'),
+  appearance: svg('<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>'),
+  search: svg('<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>'),
+  startup: svg('<path d="M12 4v8"/><path d="M7 7a7 7 0 1 0 10 0"/>'),
+  privacy: svg('<path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/>'),
+  sites: svg('<circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c2.5 2.5 2.5 13.5 0 16M12 4c-2.5 2.5-2.5 13.5 0 16"/>'),
+  languages: svg('<path d="M4 6h9M8.5 4v2M6 6c1 4 3 6 6 7M11 6c-1 4-3 6-6 7"/><path d="M13 20l4-9 4 9M14.5 17h5"/>'),
+  behavior: svg('<rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7 11h.01M11 11h.01M15 11h.01M8 14h8"/>'),
+  system: svg('<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>'),
+  about: svg('<circle cx="12" cy="12" r="8"/><path d="M12 11v5M12 8v.01"/>')
+};
+// settings sections not already reachable from the items above
+const SECTIONS = [
+  ['appearance', 'appearance'], ['search', 'search'], ['startup', 'on startup'], ['privacy', 'privacy and security'],
+  ['sites', 'site settings'], ['languages', 'languages'], ['behavior', 'behavior and shortcuts'],
+  ['system', 'system'], ['about', 'about edamame']
+];
+const card = document.getElementById('card');
+const act = id => edamameMenu.act(id);
+let H = {};
+
+function item(id, label, icon, opts = {}) {
+  const d = document.createElement('div');
+  d.className = 'item' + (opts.on ? ' on' : '');
+  d.innerHTML = ICON[icon];
+  const name = document.createElement('span');
+  name.className = 'name';
+  name.textContent = label;
+  d.append(name);
+  if (H[id]) { const h = document.createElement('span'); h.className = 'hint'; h.textContent = H[id]; d.append(h); }
+  d.addEventListener('mousedown', e => { e.preventDefault(); act(id); });
+  return d;
+}
+function sep() { const s = document.createElement('div'); s.className = 'sep'; return s; }
+function head(t) { const h = document.createElement('div'); h.className = 'head'; h.textContent = t; return h; }
+function circle(id, icon, title) {
+  const b = document.createElement('button');
+  b.className = 'c';
+  b.title = title;
+  b.innerHTML = ICON[icon];
+  b.addEventListener('mousedown', e => { e.preventDefault(); act(id); });
+  return b;
+}
+
+edamameMenu.onState(st => {
+  document.documentElement.classList.toggle('rei', !!st.reiTheme);
+  H = st.hints || {};
+  card.replaceChildren();
+  card.append(item('newtab', 'new tab', 'plus'));
+  card.append(item('newPrivate', 'new private tab', 'incognito'));
+  card.append(item('history', 'history', 'history'));
+  card.append(item('downloads', 'downloads', 'downloads'));
+  card.append(sep());
+  card.append(item('bookmark', st.starred ? 'remove bookmark' : 'bookmark this page', 'bookmark', { on: st.starred }));
+  card.append(item('barToggle', st.barOn ? 'hide bookmarks bar' : 'show bookmarks bar', 'bar'));
+  card.append(item('section:bookmarks', 'manage and import bookmarks', 'bookmarks'));
+  card.append(sep());
+
+  const zoom = document.createElement('div');
+  zoom.className = 'zoom';
+  const label = document.createElement('span');
+  label.className = 'label';
+  label.textContent = 'zoom';
+  const pct = document.createElement('button');
+  pct.className = 'pct';
+  pct.textContent = st.zoom + '%';
+  pct.title = 'reset zoom';
+  pct.addEventListener('mousedown', e => { e.preventDefault(); act('zoomReset'); });
+  zoom.append(label, circle('zoomOut', 'minus', 'zoom out'), pct, circle('zoomIn', 'plus', 'zoom in'));
+  card.append(zoom);
+  card.append(sep());
+
+  card.append(item('print', 'print', 'print'));
+  card.append(item('savePage', 'save page as', 'save'));
+  card.append(item('find', 'find in page', 'find'));
+  card.append(item('split', st.split ? 'close split view' : 'split view', 'split', { on: st.split }));
+  card.append(item('copyUrl', 'copy page address', 'copy'));
+  card.append(item('certificate', 'site certificate details', 'certificate'));
+  card.append(sep());
+
+  card.append(head('more tools'));
+  card.append(item('pageFullscreen', 'page full screen', 'fullscreen'));
+  card.append(item('devtools', 'developer tools', 'code'));
+  card.append(item('viewSource', 'view page source', 'source'));
+  card.append(item('clearData', 'clear browsing data', 'trash'));
+  card.append(sep());
+
+  card.append(head('settings'));
+  for (const [id, name] of SECTIONS) card.append(item('section:' + id, name, id));
+  card.append(sep());
+  card.append(item('exit', 'exit', 'power'));
+});
+window.addEventListener('keydown', e => { if (e.key === 'Escape') act('close'); });
+</script>
+</body>
+</html>

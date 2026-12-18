@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>easy new tab editor · edamame</title>
+<style>
+:root{color-scheme:light dark;--bg:#f2f7e9;--panel:#e7f0d9;--field:#fbfdf7;--text:#1d2b16;--muted:#60734f;--line:#d2e1c0;--accent:#4a8a2b;--accentText:#fff;--shadow:#1b2a1320}
+@media(prefers-color-scheme:dark){:root{--bg:#131b10;--panel:#1b2814;--field:#10170d;--text:#e7f1dd;--muted:#b2c79e;--line:#33452a;--accent:#9bd36b;--accentText:#14200c;--shadow:#0006}}
+:root.rei{--bg:#fbf4eb;--panel:#f7e9d8;--field:#fffaf5;--text:#3d2a1b;--muted:#89694f;--line:#efd0ad;--accent:#d87924;--accentText:#fff}
+@media(prefers-color-scheme:dark){:root.rei{--bg:#24190f;--panel:#2b1e13;--field:#21170f;--text:#f5e3d1;--muted:#d4a77c;--line:#51351f;--accent:#f0a053;--accentText:#271508}}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;user-select:none;-webkit-user-select:none}
+button,input,textarea,select{font:inherit}button{border:1px solid var(--line);background:var(--field);color:var(--text);border-radius:9px;padding:8px 11px;cursor:pointer}button:hover{border-color:var(--accent)}button.primary{background:var(--accent);border-color:var(--accent);color:var(--accentText)}button:disabled{opacity:.45;cursor:default}
+header{height:58px;display:flex;align-items:center;gap:10px;padding:0 16px;border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:10}header strong{font-size:16px;font-weight:650;margin-right:auto}header .mode{display:flex;gap:4px;padding:3px;background:var(--bg);border:1px solid var(--line);border-radius:11px}header .mode button{border:0;background:transparent;padding:6px 10px}header .mode button.active{background:var(--accent);color:var(--accentText)}
+main{display:grid;grid-template-columns:190px minmax(280px,1fr) 260px;gap:14px;padding:14px;max-width:1500px;margin:auto;min-height:calc(100vh - 58px)}.panel{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:12px;box-shadow:0 3px 14px var(--shadow)}.panel h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:2px 0 10px}.palette{display:grid;gap:7px}.palette button{display:flex;align-items:center;gap:9px;text-align:left;width:100%;padding:10px}.palette button span:first-child{font-size:18px;width:24px;text-align:center}.hint{color:var(--muted);font-size:12px;margin:12px 1px;line-height:1.5}
+.canvas-wrap{min-width:0;display:flex;flex-direction:column;gap:10px}.canvas-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.canvas-tools span{color:var(--muted);font-size:12px;margin-right:auto}.canvas{flex:1;min-height:480px;border:1px dashed var(--line);border-radius:13px;padding:28px 22px;background:var(--field);position:relative;overflow:auto}.canvas.drag-over{outline:2px solid var(--accent);outline-offset:-5px}.canvas-empty{margin:90px auto 0;text-align:center;max-width:340px;color:var(--muted)}.canvas-empty strong{display:block;font-size:20px;color:var(--text);margin-bottom:8px}
+.design-block{position:relative;border:1px solid transparent;border-radius:9px;padding:10px;margin:5px auto;min-width:0;max-width:100%;cursor:grab}.design-block:hover{border-color:var(--line)}.design-block.selected{border:1px solid var(--accent);background:color-mix(in srgb,var(--accent) 7%,transparent)}.design-block.dragging{opacity:.4}.design-block .block-hint{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:5px}.block-demo{white-space:pre-wrap;overflow-wrap:anywhere}.demo-bookmarks{display:flex;gap:9px;flex-wrap:wrap}.demo-bookmarks.grid{display:grid}.demo-bookmarks.list{display:flex;flex-direction:column}.demo-bookmark{display:inline-flex;align-items:center;gap:7px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;color:var(--text);background:var(--bg);font-size:13px;max-width:100%;overflow-wrap:anywhere}.demo-bookmark img{width:16px;height:16px;object-fit:contain}.demo-image{display:block;max-width:100%;object-fit:cover;border-radius:8px}.demo-sticker{font-size:36px}.drop-marker{height:4px;background:var(--accent);border-radius:4px;margin:5px 0}
+.inspector{display:flex;flex-direction:column;gap:10px}.inspector label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}.inspector input,.inspector textarea,.inspector select{width:100%;min-width:0;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--field);color:var(--text);font:inherit}.inspector textarea{min-height:90px;resize:vertical;user-select:text;-webkit-user-select:text}.inspector input[type=checkbox]{width:16px;height:16px;min-width:16px;flex:0 0 16px;align-self:center;margin:0;padding:0;accent-color:var(--accent)}.inspector .inline{display:grid;grid-template-columns:1fr 1fr;gap:8px}.inspector .check{display:flex;flex-direction:row;align-items:center;gap:9px;min-height:32px;line-height:1.25}.inspector .check input[type=checkbox]{width:16px;height:16px;min-width:16px;flex:0 0 16px;margin:0;padding:0;accent-color:var(--accent)}.inspector .danger{color:#be5b4d}.html-editor{display:none;flex:1;min-height:480px;min-width:0}.code-mode{display:block;max-width:none;margin:0;padding:10px 12px 12px;min-height:calc(100vh - 58px)}.code-mode .canvas-wrap{height:calc(100vh - 82px);min-height:0;gap:8px}.code-mode .canvas-tools{display:none}.code-mode .html-editor{display:grid;grid-template-rows:30px minmax(0,1fr);flex:1;min-height:0;height:100%;overflow:hidden;background:#0d1117;border:1px solid #2d3745;border-radius:12px;box-shadow:0 8px 26px #0002}.code-mode .code-titlebar{display:flex;align-items:center;justify-content:space-between;padding:0 12px;background:#161d27;border-bottom:1px solid #2d3745;color:#9eabbc;font:11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.03em}.code-mode .code-workspace{display:grid;grid-template-columns:54px minmax(0,1fr);min-height:0;overflow:hidden}.code-mode #lineNumbers{display:block;overflow:hidden;margin:0;padding:12px 12px 24px 0;background:#111822;color:#667487;text-align:right;white-space:pre;font:13px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;border-right:1px solid #263142;user-select:none}.code-mode .code-input-wrap{position:relative;min-width:0;min-height:0;overflow:hidden}.code-mode #codeHighlight{position:absolute;inset:0;overflow:hidden;margin:0;padding:12px 16px 24px;background:#0d1117;color:#d8e1ed;white-space:pre;font:13px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;tab-size:2;pointer-events:none}.code-mode #codeHighlight .syntax-tag{color:#82c9a5}.code-mode #codeHighlight .syntax-attr{color:#b8a1e6}.code-mode #codeHighlight .syntax-string{color:#e6b879}.code-mode #codeHighlight .syntax-comment{color:#78889b;font-style:italic}.code-mode #codeHighlight .syntax-doctype{color:#8eb6e8}.code-mode #htmlCode{position:relative;display:block;width:100%;height:100%;min-height:0;resize:none;overflow:auto;margin:0;padding:12px 16px 24px;border:0;border-radius:0;outline:none;background:transparent;color:transparent;-webkit-text-fill-color:transparent;caret-color:#8cc8ff;font:13px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;tab-size:2;white-space:pre;overflow-wrap:normal;user-select:text;-webkit-user-select:text;box-shadow:none}.code-mode #htmlCode::selection{background:#28496a;color:transparent;-webkit-text-fill-color:transparent}.code-mode #status{color:#8292a8}.visual-mode .canvas{display:block}.visual-mode .html-editor{display:none}.code-mode .canvas{display:none}.code-mode .palette-panel,.code-mode .inspector-panel{display:none}.code-mode .canvas-wrap{width:100%;grid-column:1/-1}.status{font-size:12px;color:var(--muted);min-height:18px}.status.error{color:#c65c50}
+@media(max-width:900px){main{grid-template-columns:160px minmax(260px,1fr);}.inspector-panel{grid-column:1/-1}.inspector{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){header{flex-wrap:wrap;height:auto;min-height:58px;padding:10px}main{grid-template-columns:1fr;padding:9px}.panel.palette-panel{order:0}.canvas-wrap{order:1}.inspector-panel{order:2}.palette{grid-template-columns:repeat(3,minmax(0,1fr))}.palette button{justify-content:center;font-size:12px;padding:8px 4px}.palette button span:last-child{display:none}.inspector{grid-template-columns:1fr}.canvas{min-height:350px;padding:12px}}
+</style>
+<style>.reduce-motion *, .reduce-motion *::before, .reduce-motion *::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}</style></head>
+<body>
+<header>
+  <strong>new tab editor</strong>
+  <div class="mode" role="tablist" aria-label="editor mode"><button id="visualMode" class="active" type="button">easy editor</button><button id="codeMode" type="button">custom HTML</button></div>
+  <button id="save" class="primary" type="button">save</button>
+  <button id="preview" type="button">open new tab</button>
+</header>
+<main id="workspace" class="visual-mode">
+  <section class="panel palette-panel">
+    <h2>add to page</h2>
+    <div class="palette" id="palette">
+      <button draggable="true" data-type="text"><span>T</span><span>Text</span></button>
+      <button draggable="true" data-type="time"><span>◷</span><span>Time</span></button>
+      <button draggable="true" data-type="bookmarks"><span>▤</span><span>Bookmarks</span></button>
+      <button draggable="true" data-type="image"><span>▧</span><span>Image</span></button>
+      <button draggable="true" data-type="sticker"><span>✦</span><span>Sticker</span></button>
+      <button draggable="true" data-type="spacer"><span>↕</span><span>Spacer</span></button>
+    </div>
+    <p class="hint">Drag a block onto the page, or click it to add it. Drag blocks in the page to reorder them.</p>
+  </section>
+  <section class="canvas-wrap">
+    <div class="canvas-tools"><span>page preview · click a block to edit it</span><button id="addText" type="button">+ text</button><button id="clearLayout" type="button">clear layout</button></div>
+    <div id="canvas" class="canvas" aria-label="new tab layout canvas"></div>
+    <div id="htmlEditor" class="html-editor"><div class="code-titlebar"><span>index.html</span><span>HTML · UTF-8 · 2 spaces</span></div><div class="code-workspace"><pre id="lineNumbers" aria-hidden="true">1</pre><div class="code-input-wrap"><pre id="codeHighlight" aria-hidden="true"></pre><textarea id="htmlCode" spellcheck="false" wrap="off" autocapitalize="off" autocomplete="off" aria-label="custom HTML code editor"></textarea></div></div></div>
+    <div id="status" class="status" role="status"></div>
+  </section>
+  <section class="panel inspector-panel">
+    <h2>block settings</h2>
+    <div class="inspector" id="inspector"><p class="hint">Select a block in the preview to edit its content and layout.</p></div>
+  </section>
+</main>
+<script>
+(() => {
+  'use strict';
+  const api = window.edamameNtpEditor;
+  const $ = id => document.getElementById(id);
+  const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const safeUrl = value => /^(https?:|file:|data:image\/)/i.test(String(value || ''));
+  let state = { mode:'visual', html:'', layout:[], bookmarks:[], reiTheme:false, showFavicons:true };
+  let selectedId = null;
+  let drag = null;
+  const newId = () => 'block-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2,7);
+  const defaults = {
+    text: {type:'text',text:'Welcome to Edamame',size:28,align:'left',width:'auto'},
+    time: {type:'time',size:22,format:'12',align:'left',width:'auto'},
+    bookmarks: {type:'bookmarks',layout:'wrap',columns:3,gap:10,size:14,showFavicons:true,showNames:true,align:'left',width:'wide'},
+    image: {type:'image',src:'',text:'',height:180,fit:'cover',align:'center',width:'wide'},
+    sticker: {type:'sticker',text:'✦',size:44,align:'center',width:'auto'},
+    spacer: {type:'spacer',height:40,align:'left',width:'full'}
+  };
+  function say(text, error=false){ $('status').textContent=text; $('status').classList.toggle('error',error); }
+  function uniqueBookmarks(items){const seen=new Set();return (Array.isArray(items)?items:[]).filter(b=>b&&typeof b.url==='string'&&b.url&&!seen.has(b.url)&&seen.add(b.url));}
+  function make(type){return {id:newId(),...JSON.parse(JSON.stringify(defaults[type]||defaults.text))};}
+  function addBlock(type,index=state.layout.length){
+    const b=make(type); state.layout.splice(index,0,b); selectedId=b.id; renderCanvas(); renderInspector();
+  }
+  function blockWidth(value){return value==='full'?'100%':value==='wide'?'min(100%,760px)':'min(100%,560px)';}
+  function makeDemoBlock(b){
+    const root=document.createElement('div'); root.className='design-block'+(b.id===selectedId?' selected':''); root.dataset.id=b.id; root.draggable=true;
+    const label=document.createElement('div'); label.className='block-hint'; label.textContent=b.type; root.append(label);
+    const content=document.createElement('div'); content.className='block-demo'; content.style.textAlign=b.align||'left'; content.style.width='100%';
+    if(b.type==='text') {content.textContent=String(b.text||'').replaceAll('{{edm-time}}','12:34 PM');content.style.fontSize=(Number(b.size)||18)+'px';}
+    else if(b.type==='time'){content.textContent=b.format==='24'?'19:42':'7:42 PM';content.style.fontSize=(Number(b.size)||22)+'px';content.style.fontVariantNumeric='tabular-nums';}
+    else if(b.type==='bookmarks'){
+      const list=document.createElement('div'); list.className='demo-bookmarks '+(b.layout==='grid'?'grid':b.layout==='list'?'list':'wrap'); list.style.gap=(Number(b.gap)||10)+'px';
+      if(b.layout==='grid') list.style.gridTemplateColumns=`repeat(${Math.max(1,Math.min(8,Number(b.columns)||3))},minmax(0,1fr))`;
+      for(const bm of state.bookmarks.slice(0,4)){
+        const a=document.createElement('span');a.className='demo-bookmark';a.style.fontSize=(Number(b.size)||14)+'px';
+        if(b.showFavicons!==false&&state.showFavicons&&safeUrl(bm.favicon)){const img=document.createElement('img');img.src=bm.favicon;a.append(img);}
+        if(b.showNames!==false)a.append(document.createTextNode(bm.title||bm.url));list.append(a);
+      }
+      if(!state.bookmarks.length){const empty=document.createElement('span');empty.className='hint';empty.textContent='Your bookmarks will appear here';list.append(empty);}
+      content.append(list);
+    }
+    else if(b.type==='image'){
+      if(b.src&&safeUrl(b.src)){const img=document.createElement('img');img.src=b.src;img.alt=b.text||'';img.className='demo-image';img.style.height=(Number(b.height)||180)+'px';img.style.width='100%';img.style.objectFit=b.fit||'cover';content.append(img);}
+      else {content.textContent='Choose an image in block settings';content.className+=' hint';}
+    }
+    else if(b.type==='sticker'){content.textContent=b.text||'✦';content.style.fontSize=(Number(b.size)||44)+'px';}
+    else if(b.type==='spacer'){content.style.height=(Number(b.height)||40)+'px';content.style.border='1px dashed var(--line)';content.style.borderRadius='6px';}
+    root.append(content);
+    root.style.width=blockWidth(b.width);root.style.marginLeft=b.align==='right'?'auto':b.align==='center'?'auto':'0';root.style.marginRight=b.align==='left'?'auto':b.align==='center'?'auto':'0';
+    root.addEventListener('click',e=>{e.stopPropagation();selectedId=b.id;renderCanvas();renderInspector();});
+    root.addEventListener('dragstart',e=>{drag={kind:'move',id:b.id};e.dataTransfer.setData('text/plain',JSON.stringify(drag));e.dataTransfer.effectAllowed='move';root.classList.add('dragging');});
+    root.addEventListener('dragend',()=>root.classList.remove('dragging'));
+    root.addEventListener('dragover',e=>{e.preventDefault();e.dataTransfer.dropEffect='move';});
+    root.addEventListener('drop',e=>{e.preventDefault();e.stopPropagation();handleDrop(e,b.id);});
+    return root;
+  }
+  function renderCanvas(){
+    const canvas=$('canvas');canvas.replaceChildren();
+    if(!state.layout.length){const empty=document.createElement('div');empty.className='canvas-empty';empty.innerHTML='<strong>Your new tab starts here</strong>Drag a block from the left, or click one to add it. Add text, a live clock, bookmark lists, images, stickers and spacing.';canvas.append(empty);}
+    else state.layout.forEach(b=>canvas.append(makeDemoBlock(b)));
+  }
+  function handleDrop(e,targetId){
+    let payload=drag;try{payload=JSON.parse(e.dataTransfer.getData('text/plain'))||payload;}catch{}
+    if(!payload)return;
+    const targetIndex=state.layout.findIndex(x=>x.id===targetId);
+    if(payload.kind==='palette'){addBlock(payload.type,targetIndex<0?state.layout.length:targetIndex);return;}
+    if(payload.kind==='move'){
+      const from=state.layout.findIndex(x=>x.id===payload.id);if(from<0)return;
+      const [item]=state.layout.splice(from,1);const to=state.layout.findIndex(x=>x.id===targetId);state.layout.splice(to<0?state.layout.length:to,0,item);selectedId=item.id;renderCanvas();renderInspector();
+    }
+  }
+  function input(label,value,onChange,type='text',attrs={}){
+    const wrap=document.createElement('label');
+    let control;
+    if(type==='textarea'){control=document.createElement('textarea');control.value=value||'';}
+    else if(type==='select'){control=document.createElement('select');for(const [v,t] of attrs.options||[]) {const op=document.createElement('option');op.value=v;op.textContent=t;control.append(op);}control.value=String(value);}
+    else {control=document.createElement('input');control.type=type;if(type==='checkbox')control.checked=!!value;else control.value=value??'';if(type==='number'){control.min=attrs.min??0;control.max=attrs.max??1000;control.step=attrs.step??1;}}
+    control.addEventListener(type==='checkbox'?'change':'input',()=>onChange(type==='checkbox'?control.checked:(type==='number'?Number(control.value):control.value)));
+    if(type==='checkbox'){wrap.className='check';wrap.append(control,document.createTextNode(label));}
+    else {wrap.append(document.createTextNode(label),control);}
+    return wrap;
+  }
+  function renderInspector(){
+    const panel=$('inspector');panel.replaceChildren();const b=state.layout.find(x=>x.id===selectedId);
+    if(!b){const p=document.createElement('p');p.className='hint';p.textContent='Select a block in the preview to edit its content and layout.';panel.append(p);return;}
+    const common=(key,label,options)=>panel.append(input(label,b[key]||options[0][0],v=>{b[key]=v;renderCanvas();},'select',{options}));
+    if(b.type==='text')panel.append(input('text ({{edm-time}} inserts the clock)',b.text,v=>{b.text=v;renderCanvas();},'textarea'),input('font size',b.size,v=>{b.size=v;renderCanvas();},'number',{min:10,max:100}));
+    if(b.type==='time'){common('format','time format',[['12','12-hour clock'],['24','24-hour clock']]);panel.append(input('font size',b.size,v=>{b.size=v;renderCanvas();},'number',{min:10,max:100}));}
+    if(b.type==='bookmarks'){
+      common('layout','bookmark wrapping',[['wrap','wrap to rows'],['grid','grid'],['list','vertical list']]);
+      if(b.layout==='grid')panel.append(input('columns',b.columns,v=>{b.columns=Math.max(1,Math.min(8,v));renderCanvas();},'number',{min:1,max:8}));
+      panel.append(input('gap (px)',b.gap,v=>{b.gap=Math.max(0,Math.min(48,v));renderCanvas();},'number',{min:0,max:48}),input('show favicons',b.showFavicons!==false,v=>{b.showFavicons=v;renderCanvas();},'checkbox'),input('show bookmark names',b.showNames!==false,v=>{b.showNames=v;renderCanvas();},'checkbox'));
+    }
+    if(b.type==='image'){
+      const choose=document.createElement('button');choose.type='button';choose.textContent=b.src?'change image':'choose image';choose.onclick=async()=>{const r=await api.chooseImage();if(r&&!r.error&&!r.canceled){b.src=r.url;renderCanvas();renderInspector();}};panel.append(choose);
+      panel.append(input('alt text',b.text,v=>{b.text=v;renderCanvas();}),input('height (px)',b.height,v=>{b.height=Math.max(24,Math.min(800,v));renderCanvas();},'number',{min:24,max:800}),input('image fit',b.fit,v=>{b.fit=v;renderCanvas();},'select',{options:[['cover','crop to fill'],['contain','show whole image']] }));
+    }
+    if(b.type==='sticker')panel.append(input('sticker / emoji',b.text,v=>{b.text=v;renderCanvas();}),input('size',b.size,v=>{b.size=v;renderCanvas();},'number',{min:12,max:120}));
+    if(b.type==='spacer')panel.append(input('height (px)',b.height,v=>{b.height=Math.max(8,Math.min(400,v));renderCanvas();},'number',{min:8,max:400}));
+    if(b.type!=='spacer'){
+      panel.append(input('horizontal alignment',b.align||'left',v=>{b.align=v;renderCanvas();},'select',{options:[['left','left'],['center','center'],['right','right']]}));
+      panel.append(input('width',b.width||'auto',v=>{b.width=v;renderCanvas();},'select',{options:[['auto','normal'],['wide','wide'],['full','full width']]}));
+    }
+    const actions=document.createElement('div');actions.className='inline';
+    const duplicate=document.createElement('button');duplicate.textContent='duplicate';duplicate.onclick=()=>{const i=state.layout.findIndex(x=>x.id===b.id);const copy=JSON.parse(JSON.stringify(b));copy.id=newId();state.layout.splice(i+1,0,copy);selectedId=copy.id;renderCanvas();renderInspector();};
+    const remove=document.createElement('button');remove.textContent='delete block';remove.className='danger';remove.onclick=()=>{state.layout=state.layout.filter(x=>x.id!==b.id);selectedId=null;renderCanvas();renderInspector();};
+    actions.append(duplicate,remove);panel.append(actions);
+  }
+  function setMode(mode){state.mode=mode;const isHtml=mode==='html';$('workspace').className=isHtml?'code-mode':'visual-mode';$('visualMode').classList.toggle('active',!isHtml);$('codeMode').classList.toggle('active',isHtml);$('inspector').parentElement.style.display=isHtml?'none':'';$('palette').parentElement.style.display=isHtml?'none':'';$('canvas').style.display=isHtml?'none':'';$('htmlEditor').classList.toggle('active',isHtml);if(isHtml){updateLineNumbers();requestAnimationFrame(()=> $('htmlCode').focus());}}
+  async function save(){
+    const payload={mode:state.mode,layout:state.layout,html:$('htmlCode').value};
+    const r=await api.save(payload);if(r&&r.error){say(r.error,true);return false;}say('Saved. New tabs will use this design.');return true;
+  }
+  function updateLineNumbers(){
+    const editor=$('htmlCode'), gutter=$('lineNumbers'), highlight=$('codeHighlight');
+    if(!editor||!gutter||!highlight)return;
+    const source=editor.value;
+    const count=Math.max(1,source.split('\n').length);
+    gutter.textContent=Array.from({length:count},(_,i)=>String(i+1)).join('\n');
+    const escaped=source.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    highlight.innerHTML=escaped.replace(/(&lt;!--[\s\S]*?--&gt;)|(&lt;!doctype\b[^&]*?&gt;)|(&lt;\/?)([a-z][\w:-]*)([\s\S]*?)(\/?&gt;)/gi,(_m,comment,doctype,open,name,rest,close)=>{
+      if(comment)return '<span class=\"syntax-comment\">'+comment+'</span>';
+      if(doctype)return '<span class=\"syntax-doctype\">'+doctype+'</span>';
+      const attrs=String(rest||'').replace(/([\w:-]+)(\s*=\s*)(\"[^\"]*\"|'[^']*'|[^\s]+)/g,'<span class=\"syntax-attr\">$1</span>$2<span class=\"syntax-string\">$3</span>');
+      return open+'<span class=\"syntax-tag\">'+name+'</span>'+attrs+(close||'');
+    })+'\n';
+    gutter.scrollTop=editor.scrollTop;
+    highlight.scrollTop=editor.scrollTop;
+    highlight.scrollLeft=editor.scrollLeft;
+  }
+  function insertAtCursor(editor,text){
+    const start=editor.selectionStart,end=editor.selectionEnd;
+    editor.setRangeText(text,start,end,'end');
+    editor.dispatchEvent(new Event('input',{bubbles:true}));
+  }
+  $('htmlCode').addEventListener('input',updateLineNumbers);
+  $('htmlCode').addEventListener('scroll',()=>{$('lineNumbers').scrollTop=$('htmlCode').scrollTop;$('codeHighlight').scrollTop=$('htmlCode').scrollTop;$('codeHighlight').scrollLeft=$('htmlCode').scrollLeft;});
+  $('htmlCode').addEventListener('keydown',e=>{
+    const editor=e.currentTarget;
+    if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='s'){e.preventDefault();save();return;}
+    if(e.key==='Tab'){e.preventDefault();insertAtCursor(editor,'  ');return;}
+    if(e.key==='Enter'){
+      const pos=editor.selectionStart,lineStart=editor.value.lastIndexOf('\n',pos-1)+1;
+      const before=editor.value.slice(lineStart,pos),indent=(before.match(/^\s*/)||[''])[0];
+      const extra=/\{\s*$|<[^/!][^>]*>\s*$/i.test(before)?'  ':'';
+      e.preventDefault();insertAtCursor(editor,'\n'+indent+extra);
+    }
+  });
+  async function init(){
+    try{const saved=await api.get();state={...state,...saved};state.bookmarks=uniqueBookmarks(saved.bookmarks);state.layout=Array.isArray(saved.layout)?saved.layout:[];state.html=String(saved.html||'');state.layout=state.layout.map((b,i)=>({...makeDefaults(b,i),...b,id:b.id||newId()}));$('htmlCode').value=state.html;updateLineNumbers();document.documentElement.classList.toggle('rei',!!state.reiTheme);setMode(state.mode==='html'?'html':'visual');renderCanvas();renderInspector();}
+    catch(e){say('Could not load editor settings: '+e.message,true);}
+  }
+  function makeDefaults(b,i){const type=defaults[b.type]?b.type:'text';return {id:b.id||'block-'+i,...JSON.parse(JSON.stringify(defaults[type]))};}
+  for(const item of $('palette').querySelectorAll('[data-type]')){
+    item.addEventListener('click',()=>addBlock(item.dataset.type));
+    item.addEventListener('dragstart',e=>{drag={kind:'palette',type:item.dataset.type};e.dataTransfer.setData('text/plain',JSON.stringify(drag));e.dataTransfer.effectAllowed='copy';});
+  }
+  $('canvas').addEventListener('dragover',e=>{e.preventDefault();$('canvas').classList.add('drag-over');});
+  $('canvas').addEventListener('dragleave',e=>{if(e.target===$('canvas'))$('canvas').classList.remove('drag-over');});
+  $('canvas').addEventListener('drop',e=>{e.preventDefault();$('canvas').classList.remove('drag-over');let p=drag;try{p=JSON.parse(e.dataTransfer.getData('text/plain'))||p;}catch{}if(p?.kind==='palette')addBlock(p.type);else if(p?.kind==='move'){const i=state.layout.findIndex(x=>x.id===p.id);if(i>=0){const [b]=state.layout.splice(i,1);state.layout.push(b);selectedId=b.id;renderCanvas();renderInspector();}}});
+  $('visualMode').onclick=()=>setMode('visual');$('codeMode').onclick=()=>setMode('html');
+  $('htmlCode').value='';
+  $('save').onclick=save;
+  $('preview').onclick=async()=>{if(await save())api.openNewTab();};
+  $('addText').onclick=()=>addBlock('text');
+  $('clearLayout').onclick=()=>{if(confirm('Remove all blocks from the visual new-tab layout?')){state.layout=[];selectedId=null;renderCanvas();renderInspector();}};
+  init();
+})();
+</script>
+</body>
+</html>

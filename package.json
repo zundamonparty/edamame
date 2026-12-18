@@ -1,0 +1,61 @@
+{
+  "name": "edamame",
+  "productName": "Edamame",
+  "version": "0.1.0",
+  "description": "a plain green browser",
+  "main": "app/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder",
+    "dist:mac": "electron-builder --mac dmg zip"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "app.edamame.browser",
+    "productName": "edamame",
+    "files": [
+      "app/**",
+      "package.json"
+    ],
+    "win": {
+      "icon": "app/icon.ico"
+    },
+    "mac": {
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "category": "public.app-category.productivity",
+      "icon": "app/icon.png"
+    },
+    "linux": {
+      "icon": "app/icons"
+    },
+    "dmg": {
+      "background": "build/dmgly/assets/dmg-background.png",
+      "window": {
+        "width": 642,
+        "height": 406
+      },
+      "iconSize": 128,
+      "contents": [
+        {
+          "x": 247,
+          "y": 91,
+          "type": "file"
+        },
+        {
+          "x": 547,
+          "y": 105,
+          "type": "link",
+          "path": "/Applications"
+        }
+      ],
+      "icon": "build/dmgly/assets/volume-icon.icns",
+      "badgeIcon": "build/dmgly/assets/volume-icon.icns"
+    }
+  }
+}

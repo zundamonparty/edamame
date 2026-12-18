@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light dark">
+<style>
+:root{--card:#fafdf4;--text:#1d2b16;--muted:#6f8a5a;--hover:#e5f1d2;--line:#d3e5ba;--accent:#3f8a22}
+@media(prefers-color-scheme:dark){:root{--card:#0e150a;--text:#e6f2d9;--muted:#8fa57a;--hover:#1f2d16;--line:#2a3a1f;--accent:#a6dd6f}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:transparent;overflow:hidden;font:14px -apple-system,BlinkMacSystemFont,"Segoe UI","Helvetica Neue",sans-serif;color:var(--text)}
+#bar{display:flex;align-items:center;gap:4px;height:100%;padding:0 8px 0 14px;background:var(--card);border:1px solid var(--line);border-radius:24px}
+input{flex:1;min-width:0;height:30px;border:0;outline:0;background:transparent;color:var(--text);font:inherit}
+#count{color:var(--muted);font-size:12px;white-space:nowrap;margin-right:4px}
+button{width:30px;height:30px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--text);display:flex;align-items:center;justify-content:center;flex:none;cursor:default}
+button:hover{background:var(--hover)}
+</style>
+</head>
+<body>
+<div id="bar">
+  <input id="q" type="text" placeholder="find in page" spellcheck="false" autocomplete="off">
+  <span id="count"></span>
+  <button id="prev" title="previous"></button>
+  <button id="next" title="next"></button>
+  <button id="close" title="close"></button>
+</div>
+<script>
+const svg = d => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const $ = id => document.getElementById(id);
+$('prev').innerHTML = svg('<path d="M6 15l6-6 6 6"/>');
+$('next').innerHTML = svg('<path d="M6 9l6 6 6-6"/>');
+$('close').innerHTML = svg('<path d="M6 6l12 12M18 6L6 18"/>');
+const q = $('q');
+edamameFind.onOpen(() => { q.focus(); q.select(); if (q.value) edamameFind.query(q.value, true, false); });
+edamameFind.onResult(r => { $('count').textContent = q.value ? (r.total ? r.active + ' of ' + r.total : 'no matches') : ''; });
+q.addEventListener('input', () => { edamameFind.query(q.value, true, false); if (!q.value) $('count').textContent = ''; });
+q.addEventListener('keydown', e => {
+  if (e.key === 'Enter') edamameFind.query(q.value, !e.shiftKey, true);
+  else if (e.key === 'Escape') edamameFind.close();
+});
+$('next').onclick = () => edamameFind.query(q.value, true, true);
+$('prev').onclick = () => edamameFind.query(q.value, false, true);
+$('close').onclick = () => edamameFind.close();
+</script>
+</body>
+</html>

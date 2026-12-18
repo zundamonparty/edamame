@@ -1,0 +1,25 @@
+{
+  "dmg": {
+    "background": "build/dmgly/assets/dmg-background.png",
+    "window": {
+      "width": 642,
+      "height": 406
+    },
+    "iconSize": 128,
+    "contents": [
+      {
+        "x": 247,
+        "y": 91,
+        "type": "file"
+      },
+      {
+        "x": 547,
+        "y": 105,
+        "type": "link",
+        "path": "/Applications"
+      }
+    ],
+    "icon": "build/dmgly/assets/volume-icon.icns",
+    "badgeIcon": "build/dmgly/assets/volume-icon.icns"
+  }
+}
