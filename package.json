@@ -1,8 +1,13 @@
+
 {
   "name": "edamame",
   "productName": "Edamame",
   "version": "0.1.0",
-  "description": "a plain green browser",
+  "description": "a plain zunda browser",
+  "author": {
+    "name": "Edamame",
+    "email": "deckthehallswithmoundsofglory@gmail.com"
+  },
   "main": "app/main.js",
   "scripts": {
     "start": "electron .",
@@ -32,7 +37,9 @@
       "icon": "app/icon.png"
     },
     "linux": {
-      "icon": "app/icons"
+      "icon": "app/icons",
+      "category": "Utility",
+      "desktopName": "Edamame"
     },
     "dmg": {
       "background": "build/dmgly/assets/dmg-background.png",
