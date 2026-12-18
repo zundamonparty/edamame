@@ -37,9 +37,7 @@
       "icon": "app/icon.png"
     },
     "linux": {
-      "icon": "app/icons",
-      "category": "Utility",
-      "desktopName": "Edamame"
+      "icon": "app/icons"
     },
     "dmg": {
       "background": "build/dmgly/assets/dmg-background.png",
